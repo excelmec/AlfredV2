@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import axios from 'axios';
 import lodash from 'lodash';
 import EventEdit from 'Components/Events/EventCreateUpdate/EventEdit/EventEdit';
 import EventEditToolBar from 'Components/Events/EventCreateUpdate/ToolBar/EventEditToolBar';
@@ -23,7 +22,6 @@ export default function EventEditPage() {
   } = useEventEdit(id);
 
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState<boolean>(false);
-  const [currentIconFile, setCurrentIconFile] = useState<File | undefined>();
 
   useEffect(() => {
     if (!Number.isInteger(Number(id))) {
@@ -34,53 +32,22 @@ export default function EventEditPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  async function initNewEvent() {
-    if (!event) return;
-
-    let icon: File | undefined = undefined;
-
-    try {
-      if (event.icon) {
-        const imageRes = await axios.get(event.icon, {
-          responseType: 'blob',
-        });
-
-        const contentType = imageRes.headers['content-type'];
-        icon = new File([imageRes.data], 'icon.png', {
-          type: typeof contentType === 'string' ? contentType : 'image/png',
-        });
-      }
-    } catch (error) {
-      console.error('Failed to fetch event icon:', error);
-    }
-
-    setNewEvent({
-      ...event,
-      icon,
-    });
-
-    setCurrentIconFile(icon);
-  }
-
   useEffect(() => {
     if (!event) return;
 
-    initNewEvent();
+    setNewEvent({
+      ...event,
+      icon: undefined,
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [event]);
 
   useEffect(() => {
-    if (!currentIconFile) {
-      /**
-       * The new and old event loading completes when the icon of old event loads as a file
-       * Else this will falsely trigger the event changed
-       */
-      return;
-    }
+    if (!event) return;
 
     const oldEvent = {
       ...event,
-      icon: currentIconFile,
+      icon: undefined,
     };
 
     if (lodash.isEqual(oldEvent, newEvent)) {
@@ -88,7 +55,7 @@ export default function EventEditPage() {
     } else {
       setHasUnsavedChanges(true);
     }
-  }, [newEvent, currentIconFile, event]);
+  }, [newEvent, event]);
 
   if (error) {
     return <PageError>{error}</PageError>;
@@ -120,6 +87,7 @@ export default function EventEditPage() {
         savingEventError={savingEventError}
         validateEvent={validateEvent}
         validationErrors={validationErrors}
+        existingIconUrl={event.icon}
       />
     </>
   );

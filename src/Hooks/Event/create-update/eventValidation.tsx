@@ -170,11 +170,22 @@ export const eventValidationSchema: ObjectSchema<
 
 interface IEventValidate extends InferType<typeof eventValidationSchema> {}
 
-export interface IValidateUpdateEvent extends IEventValidate {}
+export interface IValidateUpdateEvent extends Omit<IEventValidate, 'icon'> {
+  icon?: File | undefined;
+}
 
 export interface IValidateCreateEvent extends IEventValidate {}
 
-export const updateEventValidationSchema = eventValidationSchema;
+export const updateEventValidationSchema = eventValidationSchema.shape({
+  icon: mixed<File>()
+    .optional()
+    .test(
+      'fileSize',
+      ({ value }: { value?: File }) =>
+        `Max File size is 1MB. Your File size: ${value ? value.size / 1024 / 1024 : 'undefined'} `,
+      (value) => !value || value.size / 1024 / 1024 <= 1,
+    ),
+});
 
 export const createEventValidationSchema = eventValidationSchema;
 

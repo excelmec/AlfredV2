@@ -43,6 +43,10 @@ export default function EventEditToolBar({
 
         return;
       }
+
+      if (res.networkError) {
+        toast.error(res.networkError);
+      }
     } catch (error: any) {
       console.log(error);
       toast.error(`Error saving event: ${error?.message}`);

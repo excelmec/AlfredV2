@@ -47,6 +47,7 @@ interface IEventEditProps {
   savingEventError: string;
   validateEvent: () => boolean;
   validationErrors: ValidationError[];
+  existingIconUrl?: string;
 
   id?: number;
 }
@@ -57,6 +58,7 @@ export default function EventEdit({
   savingEvent,
   validateEvent,
   validationErrors,
+  existingIconUrl,
   id,
 }: IEventEditProps) {
   const [selectedIconUrl, setSelectedIconUrl] = useState<string>('');
@@ -75,7 +77,10 @@ export default function EventEdit({
   }, []);
 
   useEffect(() => {
-    if (!newEvent.icon) return;
+    if (!newEvent.icon) {
+      setSelectedIconUrl('');
+      return;
+    }
 
     const reader = new FileReader();
     reader.onloadend = () => {
@@ -237,9 +242,9 @@ export default function EventEdit({
 
         <FormField label="Icon" error={errorOf('icon')}>
           <div className="flex items-center gap-3">
-            {newEvent?.icon ? (
+            {newEvent?.icon || existingIconUrl ? (
               <img
-                src={selectedIconUrl}
+                src={newEvent?.icon ? selectedIconUrl : existingIconUrl}
                 referrerPolicy="no-referrer"
                 className="size-16 rounded-lg border object-contain"
                 alt="Event logo"
