@@ -363,6 +363,7 @@ export default function EventEdit({
           <DateTimePicker
             value={newEvent.registrationEndDate}
             onChange={(value) => update({ registrationEndDate: value })}
+            onClear={() => update({ registrationEndDate: undefined })}
             invalid={!!errorOf('registrationEndDate')}
           />
         </FormField>

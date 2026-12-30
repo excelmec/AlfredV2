@@ -207,7 +207,7 @@ export const defaultDummyEvent: IValidateUpdateEvent = {
   numberOfRounds: undefined,
   currentRound: undefined,
   registrationOpen: undefined,
-  registrationEndDate: undefined,
+  registrationEndDate: new Date(),
   button: undefined,
   registrationLink: undefined,
   referralPoints: 0,

@@ -15,8 +15,8 @@ export function useEventDesc() {
       setError('');
 
       interface IEventResponse extends Omit<IEvent, 'datetime' | 'registrationEndDate'> {
-        datetime: string;
-        registrationEndDate: string;
+        datetime?: string | null;
+        registrationEndDate?: string | null;
       }
 
       interface IResultResponse {
@@ -34,10 +34,20 @@ export function useEventDesc() {
         return a.position - b.position;
       });
 
+      const parsedRegistrationEndDate = response.data?.registrationEndDate
+        ? new Date(response.data.registrationEndDate)
+        : undefined;
+      const registrationEndDate =
+        parsedRegistrationEndDate &&
+        !Number.isNaN(parsedRegistrationEndDate.getTime()) &&
+        parsedRegistrationEndDate.getFullYear() > 1970
+          ? parsedRegistrationEndDate
+          : undefined;
+
       const eventData: IEvent = {
         ...response.data,
-        datetime: new Date(response.data?.datetime),
-        registrationEndDate: new Date(response.data?.registrationEndDate),
+        datetime: response.data?.datetime ? new Date(response.data.datetime) : new Date(),
+        registrationEndDate,
         results: resultsResponse.data.results,
       };
 
